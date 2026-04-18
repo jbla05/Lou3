@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnimaLong</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#f4f7f6;
+}
+
+/* HEADER */
+header {
+    display:flex;
+    justify-content:space-between;
+    padding:1rem 5%;
+    background:white;
+}
+
+/* HERO */
+.hero {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:4rem 5%;
+    background:linear-gradient(135deg,#2c3e50,#34495e);
+    color:white;
+}
+
+.hero img {
+    width:300px;
+    border-radius:12px;
+}
+
+.hero-text {
+    max-width:500px;
+}
+
+/* BUTTON */
+.btn {
+    background:#27ae60;
+    color:white;
+    padding:1rem 2rem;
+    border:none;
+    border-radius:12px;
+    font-size:1.1rem;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover {
+    background:#219150;
+}
+
+/* CARD */
+.card {
+    background:white;
+    max-width:500px;
+    margin:2rem auto;
+    padding:2rem;
+    border-radius:12px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.1);
+}
+
+/* RESULT */
+.result {
+    text-align:center;
+    padding:2rem;
+}
+
+/* SUPPLEMENTS */
+.supplement {
+    border:1px solid #ddd;
+    padding:1rem;
+    margin:10px 0;
+    border-radius:10px;
+}
+
+/* DOCTOR */
+.doctor {
+    display:flex;
+    gap:1rem;
+    background:#fff;
+    padding:1rem;
+    border-radius:10px;
+    margin-top:2rem;
+}
+
+.doctor img {
+    width:80px;
+    border-radius:50%;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<strong>AnimaLong</strong>
+<span>Longevity für Haustiere</span>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+<div class="hero-text">
+<h1>Gesunde Jahre für dein Haustier</h1>
+<p>Individuelle Analyse & Prävention für Hunde und Katzen</p>
+<button class="btn" onclick="start()">Jetzt Analyse starten</button>
+</div>
+
+<div>
+<img src="https://images.unsplash.com/photo-1558944351-c4f2a0b1a2a4" alt="Golden Retriever">
+<img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131" alt="Katze">
+</div>
+</section>
+
+<!-- FORM -->
+<div class="card" id="form" style="display:none;">
+
+<p id="progress">Schritt 1 von 3</p>
+
+<div id="step1">
+<select id="animal" onchange="updateBreeds()">
+<option value="dog">Hund</option>
+<option value="cat">Katze</option>
+</select>
+
+<select id="breed1"></select>
+
+<label><input type="checkbox" onchange="toggleMix(this)"> Mischling</label>
+
+<div id="mixContainer" style="display:none;">
+<select id="breed2"></select>
+</div>
+
+<button class="btn" onclick="next(2)">Weiter</button>
+</div>
+
+<div id="step2" style="display:none;">
+<input type="number" id="age" placeholder="Alter">
+<button class="btn" onclick="back(1)">Zurück</button>
+<button class="btn" onclick="next(3)">Weiter</button>
+</div>
+
+<div id="step3" style="display:none;">
+<input type="email" id="email" placeholder="Email">
+<button class="btn" onclick="back(2)">Zurück</button>
+<button class="btn" onclick="result()">Analyse starten</button>
+</div>
+
+</div>
+
+<!-- RESULT -->
+<div id="result" class="result" style="display:none;">
+
+<h2>Analyse abgeschlossen 🐾</h2>
+<p id="output"></p>
+
+<h3>Empfohlene Supplements</h3>
+
+<div id="supplements"></div>
+
+<button class="btn">Produkte ansehen</button>
+
+<!-- DOCTOR REPORT -->
+<div class="doctor">
+<img src="https://randomuser.me/api/portraits/men/32.jpg">
+<div>
+<strong>Dr. Müller (Tierarzt)</strong>
+<p>
+Basierend auf meiner Erfahrung zeigen Tiere mit diesem Profil häufig erste
+altersbedingte Veränderungen. Eine frühzeitige Prävention ist entscheidend.
+</p>
+</div>
+</div>
+
+</div>
+
+<script>
+
+// BREEDS
+const dogBreeds = ["Golden Retriever","Labrador","Bulldogge"];
+const catBreeds = ["Hauskatze","Maine Coon"];
+
+// RISIKO
+const riskDB = {
+"Golden Retriever": {risks:["Gelenke"], supplements:["Omega-3","Glucosamin"]},
+"Labrador": {risks:["Übergewicht"], supplements:["Omega-3"]},
+"Maine Coon": {risks:["Herz"], supplements:["Taurin"]}
+};
+
+// FLOW
+function start(){
+document.getElementById("form").style.display="block";
+updateBreeds();
+}
+
+function updateBreeds(){
+let list = document.getElementById("animal").value==="dog"?dogBreeds:catBreeds;
+
+let b1=document.getElementById("breed1");
+let b2=document.getElementById("breed2");
+
+b1.innerHTML="";
+b2.innerHTML="";
+
+list.forEach(b=>{
+b1.add(new Option(b,b));
+b2.add(new Option(b,b));
+});
+}
+
+function toggleMix(el){
+document.getElementById("mixContainer").style.display = el.checked?"block":"none";
+}
+
+function next(step){
+hideSteps();
+document.getElementById("step"+step).style.display="block";
+document.getElementById("progress").innerText="Schritt "+step+" von 3";
+}
+
+function back(step){
+hideSteps();
+document.getElementById("step"+step).style.display="block";
+document.getElementById("progress").innerText="Schritt "+step+" von 3";
+}
+
+function hideSteps(){
+["step1","step2","step3"].forEach(id=>{
+document.getElementById(id).style.display="none";
+});
+}
+
+// RESULT
+function result(){
+let breed=document.getElementById("breed1").value;
+let age=document.getElementById("age").value;
+
+let data = riskDB[breed] || {risks:["Allgemein"], supplements:["Multivitamin"]};
+
+document.getElementById("form").style.display="none";
+document.getElementById("result").style.display="block";
+
+document.getElementById("output").innerText =
+"Risiken: "+data.risks.join(", ");
+
+document.getElementById("supplements").innerHTML =
+data.supplements.map(s=>`
+<div class="supplement">
+<strong>${s}</strong>
+<p>Unterstützt gezielt die Gesundheit deines Tieres</p>
+<button class="btn">Auswählen</button>
+</div>
+`).join("");
+}
+
+</script>
+
+</body>
+</html>
